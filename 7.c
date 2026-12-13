@@ -1,151 +1,125 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 
 struct node
 {
-    int info;
-    struct node *left;
-    struct node *right;
+    int data;
+    struct node *next;
 };
 
-typedef struct node NODE;
+typedef struct node *Node;
 
-NODE *root = NULL;
+int choice;
+Node head = NULL;
 
-void create(int x)
+Node beg_insert(Node);
+void last_delete(Node);
+void display(Node);
+
+void main()
 {
-    NODE *temp, *prev, *cur;
-
-    temp = (NODE*)malloc(sizeof(NODE));
-
-    if (temp == NULL)
-    {
-        printf("Memory allocation failed\n");
-        return;
-    }
-
-    temp->left = temp->right = NULL;
-    temp->info = x;
-
-    if (root == NULL)
-    {
-        root = temp;
-        return;
-    }
-
-    prev = NULL;
-    cur = root;
-
-    while (cur != NULL)
-    {
-        prev = cur;
-
-        if (x < cur->info)
-        {
-            cur = cur->left;
-        }
-        else if (x > cur->info)
-        {
-            cur = cur->right;
-        }
-        else
-        {
-            printf("\nDuplicate value not allowed\n");
-            free(temp);
-            return;
-        }
-    }
-
-    if (x < prev->info)
-    {
-        prev->left = temp;
-    }
-    else
-    {
-        prev->right = temp;
-    }
-}
-
-void preorder(NODE *root)
-{
-    if (root != NULL)
-    {
-        printf("%d ", root->info);
-        preorder(root->left);
-        preorder(root->right);
-    }
-}
-
-void inorder(NODE *root)
-{
-    if (root != NULL)
-    {
-        inorder(root->left);
-        printf("%d ", root->info);
-        inorder(root->right);
-    }
-}
-
-void postorder(NODE *root)
-{
-    if (root != NULL)
-    {
-        postorder(root->left);
-        postorder(root->right);
-        printf("%d ", root->info);
-    }
-}
-
-int main()
-{
-    int item, choice;
-
     while (1)
     {
-        printf("\n----- Binary Search Tree -----\n");
-        printf("1. Create (Insert Node)\n");
-        printf("2. Preorder Traversal\n");
-        printf("3. Inorder Traversal\n");
-        printf("4. Postorder Traversal\n");
-        printf("5. Exit\n");
+        printf("\n1. Insert in Beginning");
+        printf("\n2. Delete at Last");
+        printf("\n3. Display the List\n");
 
-        printf("\nEnter your choice: ");
         scanf("%d", &choice);
 
         switch (choice)
         {
             case 1:
-                printf("Enter element to be inserted: ");
-                scanf("%d", &item);
-                create(item);
+                head = beg_insert(head);
                 break;
 
             case 2:
-                printf("Preorder Traversal: ");
-                preorder(root);
-                printf("\n");
+                last_delete(head);
                 break;
 
             case 3:
-                printf("Inorder Traversal: ");
-                inorder(root);
-                printf("\n");
+                display(head);
                 break;
-
-            case 4:
-                printf("Postorder Traversal: ");
-                postorder(root);
-                printf("\n");
-                break;
-
-            case 5:
-                exit(0);
 
             default:
-                printf("Invalid choice! Please enter a valid choice.\n");
+                printf("Invalid choice..");
+                exit(0);
         }
     }
+}
 
-    return 0;
+Node beg_insert(Node head)
+{
+    Node ptr;
+    int item;
+
+    ptr = (struct node *)malloc(sizeof(struct node));
+
+    printf("\nEnter value:\n");
+    scanf("%d", &item);
+
+    ptr->data = item;
+    ptr->next = NULL;
+
+    if (head == NULL)
+        head = ptr;
+    else
+    {
+        ptr->next = head;
+        head = ptr;
+    }
+
+    return head;
+}
+
+void last_delete(Node head)
+{
+    struct node *ptr, *ptr1;
+
+    if (head == NULL)
+    {
+        printf("\nList is empty");
+    }
+    else if (head->next == NULL)
+    {
+        printf("\nOnly node of the list deleted %d", head->data);
+        free(head);
+    }
+    else
+    {
+        ptr = head;
+
+        while (ptr->next != NULL)
+        {
+            ptr1 = ptr;
+            ptr = ptr->next;
+        }
+
+        ptr1->next = NULL;
+
+        printf("\nDeleted Node from the last %d", ptr->data);
+
+        free(ptr);
+    }
+}
+
+void display(Node head)
+{
+    struct node *ptr;
+
+    ptr = head;
+
+    if (ptr == NULL)
+    {
+        printf("Nothing to print");
+    }
+    else
+    {
+        printf("\nStart");
+
+        while (ptr != NULL)
+        {
+            printf(" => %d", ptr->data);
+            ptr = ptr->next;
+        }
+    }
 }

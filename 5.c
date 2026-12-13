@@ -1,155 +1,88 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <conio.h>
 
-#define MAX 5
+#define SIZE 5
 
-int pri_que[MAX];
-int front, rear;
-
-void create()
+void main()
 {
-    front = rear = -1;
-}
+    int cq[SIZE], i, ch, r = -1, f = 0, item, c = 0;
 
-void check(int data)
-{
-    int i, j;
-
-    for (i = 0; i <= rear; i++)
-    {
-        if (data >= pri_que[i])
-        {
-            for (j = rear; j >= i; j--)
-            {
-                pri_que[j + 1] = pri_que[j];
-            }
-
-            pri_que[i] = data;
-            return;
-        }
-    }
-
-    pri_que[rear + 1] = data;
-}
-
-void insert_by_priority(int data)
-{
-    if (rear >= MAX - 1)
-    {
-        printf("\nQueue overflow: No more elements can be inserted\n");
-        return;
-    }
-
-    if (front == -1 && rear == -1)
-    {
-        front++;
-        rear++;
-        pri_que[rear] = data;
-        return;
-    }
-
-    check(data);
-    rear++;
-}
-
-void delete_by_priority(int data)
-{
-    int i;
-
-    if (front == -1 && rear == -1)
-    {
-        printf("\nQueue is empty: No elements to delete\n");
-        return;
-    }
-
-    for (i = 0; i <= rear; i++)
-    {
-        if (data == pri_que[i])
-        {
-            for (; i < rear; i++)
-            {
-                pri_que[i] = pri_que[i + 1];
-            }
-
-            pri_que[rear] = -1;
-            rear--;
-
-            if (rear == -1)
-            {
-                front = -1;
-            }
-
-            return;
-        }
-    }
-
-    printf("\n%d not found in queue to delete\n", data);
-}
-
-void display_pqueue()
-{
-    int i;
-
-    if (front == -1 && rear == -1)
-    {
-        printf("\nQueue is empty\n");
-        return;
-    }
-
-    printf("\nThe priority queue elements are: ");
-
-    for (i = front; i <= rear; i++)
-    {
-        printf("%d ", pri_que[i]);
-    }
-
-    printf("\n");
-}
-
-int main()
-{
-    int n, ch;
-
-    printf("\nPriority Queue Implementation using Array\n");
-
-    create();
+    void cqinsert(int *, int *, int[]);
+    void cqdelete(int *, int *, int[]);
+    void cqdisplay(int, int, int[]);
 
     while (1)
     {
-        printf("\n1 - Insert an element into queue");
-        printf("\n2 - Delete an element from queue");
-        printf("\n3 - Display queue elements");
-        printf("\n4 - Exit");
-
-        printf("\nEnter your choice: ");
+        printf("\n1: Insertion  2: Deletion  3: Display\n");
         scanf("%d", &ch);
 
         switch (ch)
         {
             case 1:
-                printf("\nEnter value to be inserted: ");
-                scanf("%d", &n);
-                insert_by_priority(n);
+                cqinsert(&c, &r, cq);
                 break;
 
             case 2:
-                printf("\nEnter value to delete: ");
-                scanf("%d", &n);
-                delete_by_priority(n);
+                cqdelete(&c, &f, cq);
                 break;
 
             case 3:
-                display_pqueue();
+                cqdisplay(c, f, cq);
                 break;
 
-            case 4:
-                exit(0);
-
             default:
-                printf("\nInvalid choice, please enter a valid choice\n");
+                printf("Invalid choice");
+                exit(0);
+                getch();
         }
     }
+}
 
-    return 0;
+void cqinsert(int *c, int *r, int cq[])
+{
+    int item;
+
+    if (*c == SIZE)
+        printf("Queue is full");
+    else
+    {
+        printf("Enter the element:\n");
+        scanf("%d", &item);
+
+        *r = (*r + 1) % SIZE;
+        cq[*r] = item;
+        *c = *c + 1;
+    }
+
+    return;
+}
+
+void cqdelete(int *c, int *f, int cq[])
+{
+    if (*c == 0)
+        printf("Queue is Empty");
+    else
+    {
+        printf("The deleted element is %d", cq[*f]);
+
+        *f = (*f + 1) % SIZE;
+        *c = *c - 1;
+    }
+}
+
+void cqdisplay(int c, int f, int cq[])
+{
+    int i;
+
+    if (c == 0)
+        printf("Queue is Empty\n");
+    else
+    {
+        for (i = 0; i < c; i++)
+        {
+            printf("Queue[%d] = %d\n", f, cq[f]);
+            f = (f + 1) % SIZE;
+        }
+    }
 }

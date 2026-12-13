@@ -1,99 +1,143 @@
-
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
-int linearSearch(int arr[], int n, int target)
+struct Node
 {
-    for (int i = 0; i < n; i++)
-    {
-        if (arr[i] == target)
-        {
-            return i;
-        }
-    }
+    int data;
+    struct Node *left;
+    struct Node *right;
+};
 
-    return -1;
-}
-
-int binarySearch(int arr[], int n, int target)
-{
-    int left = 0, right = n - 1;
-
-    while (left <= right)
-    {
-        int mid = left + (right - left) / 2;
-
-        if (arr[mid] == target)
-        {
-            return mid;
-        }
-
-        if (arr[mid] < target)
-        {
-            left = mid + 1;
-        }
-        else
-        {
-            right = mid - 1;
-        }
-    }
-
-    return -1;
-}
-
-void printArray(int arr[], int size)
-{
-    for (int i = 0; i < size; i++)
-        printf("%d ", arr[i]);
-
-    printf("\n");
-}
+struct Node* createNode(int value);
+struct Node* insert(struct Node* root, int value);
+void inorder(struct Node* root);
+void preorder(struct Node* root);
+void postorder(struct Node* root);
 
 int main()
 {
-    int arr[] = {2, 3, 4, 10, 40};
+    struct Node* root = NULL;
+    int choice, value, n, i;
 
-    int n = sizeof(arr) / sizeof(arr[0]);
-    int target = 10;
+    printf("Enter the number of nodes to insert: ");
+    scanf("%d", &n);
 
-    clock_t start = clock();
-
-    int linearResult = linearSearch(arr, n, target);
-
-    clock_t end = clock();
-
-    double time_taken_linear = ((double)(end - start)) / CLOCKS_PER_SEC;
-
-    if (linearResult != -1)
+    for (i = 0; i < n; i++)
     {
-        printf("Element found at index %d using Linear Search.\n", linearResult);
+        printf("Enter value %d: ", i + 1);
+        scanf("%d", &value);
+        root = insert(root, value);
     }
+
+    while (1)
+    {
+        printf("\n1. Insert a node");
+        printf("\n2. Inorder Traversal");
+        printf("\n3. Preorder Traversal");
+        printf("\n4. Postorder Traversal");
+        printf("\n5. Exit\n");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter value to insert: ");
+                scanf("%d", &value);
+                root = insert(root, value);
+                break;
+
+            case 2:
+                printf("Inorder Traversal: ");
+                inorder(root);
+                printf("\n");
+                break;
+
+            case 3:
+                printf("Preorder Traversal: ");
+                preorder(root);
+                printf("\n");
+                break;
+
+            case 4:
+                printf("Postorder Traversal: ");
+                postorder(root);
+                printf("\n");
+                break;
+
+            case 5:
+                printf("Exiting program.\n");
+                return 0;
+
+            default:
+                printf("Invalid choice! Please try again.\n");
+        }
+    }
+}
+
+struct Node* createNode(int value)
+{
+    struct Node* newNode;
+
+    newNode = (struct Node*)malloc(sizeof(struct Node));
+
+    if (newNode == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
+}
+
+struct Node* insert(struct Node* root, int value)
+{
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
     else
+        printf("Duplicate value %d ignored.\n", value);
+
+    return root;
+}
+
+void inorder(struct Node* root)
+{
+    if (root != NULL)
     {
-        printf("Element not found using Linear Search.\n");
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
     }
+}
 
-    printf("Time taken for Linear Search: %f seconds\n", time_taken_linear);
-
-    start = clock();
-
-    int binaryResult = binarySearch(arr, n, target);
-
-    end = clock();
-
-    double time_taken_binary = ((double)(end - start)) / CLOCKS_PER_SEC;
-
-    if (binaryResult != -1)
+void preorder(struct Node* root)
+{
+    if (root != NULL)
     {
-        printf("Element found at index %d using Binary Search.\n", binaryResult);
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
     }
-    else
+}
+
+void postorder(struct Node* root)
+{
+    if (root != NULL)
     {
-        printf("Element not found using Binary Search.\n");
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
     }
-
-    printf("Time taken for Binary Search: %f seconds\n", time_taken_binary);
-
-    return 0;
 }

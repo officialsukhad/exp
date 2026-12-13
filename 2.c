@@ -1,89 +1,83 @@
-
 #include <stdio.h>
-#include <stdlib.h>
+#include <string.h>
+#include <conio.h>
+#include <ctype.h>
 
-#define MAXSIZE 5
+char stack[20];
+int top = -1;
 
-int f = -1, r = -1, q[MAXSIZE];
-
-void insert()
+void push(char x)
 {
-    int item;
-
-    if (r == MAXSIZE - 1)
-        printf("OVERFLOW!!!\n");
-    else
-    {
-        if (f == -1)
-            f = 0;
-
-        printf("Enter the item to be inserted: ");
-        scanf("%d", &item);
-
-        q[++r] = item;
-    }
+    stack[++top] = x;
 }
 
-void delete1()
+int pop()
 {
-    if (f == -1)
-        printf("UNDERFLOW!!!\n");
-    else if (f > r)
-    {
-        f = r = -1;
-        printf("UNDERFLOW!!!\n");
-    }
-    else
-        printf("Item deleted = %d\n", q[f++]);
+    return (stack[top--]);
 }
 
-void display()
+int prior(char x)
 {
-    int i;
+    int p;
 
-    if (f == -1)
-        printf("UNDERFLOW!!!\n");
-    else
-    {
-        printf("The elements are:\n");
+    if (x == '(' || x == '#')
+        p = 1;
 
-        for (i = f; i <= r; i++)
-            printf("%d ", q[i]);
+    if (x == '+' || x == '-')
+        p = 2;
 
-        printf("\n");
-    }
+    if (x == '*' || x == '/')
+        p = 3;
+
+    if (x == '^' || x == '$')
+        p = 4;
+
+    return p;
 }
 
-int main()
+void main()
 {
-    int ch;
+    char infix[20], postfix[20];
+    int i, j = 0;
 
-    for (;;)
+    clrscr();
+
+    printf("Enter an infix expression:\n");
+    gets(infix);
+
+    push('#');
+
+    for (i = 0; i < strlen(infix); i++)
     {
-        printf("\n1: Insert 2: Delete 3: Display 4: Exit\n");
-        scanf("%d", &ch);
+        if (isalnum(infix[i]))
+            postfix[j++] = infix[i];
 
-        switch (ch)
+        else if (infix[i] == '(')
+            push(infix[i]);
+
+        else if (infix[i] == ')')
         {
-            case 1:
-                printf("INSERTION\n");
-                insert();
-                break;
+            while (stack[top] != '(')
+                postfix[j++] = pop();
 
-            case 2:
-                printf("DELETION\n");
-                delete1();
-                break;
+            pop();
+        }
+        else
+        {
+            while (prior(stack[top]) >= prior(infix[i]))
+                postfix[j++] = pop();
 
-            case 3:
-                printf("DISPLAY\n");
-                display();
-                break;
-
-            default:
-                exit(0);
+            push(infix[i]);
         }
     }
 
-    return 0;
+    while (stack[top] != '#')
+        postfix[j++] = pop();
+
+    postfix[j] = '\0';
+
+    printf("\nPostfix expression is:\n");
+    puts(postfix);
+
+    getch();
 }

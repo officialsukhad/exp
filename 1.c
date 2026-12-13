@@ -1,87 +1,80 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <conio.h>
 
-#define MAX_SIZE 2
+#define SIZE 5
 
-int s[MAX_SIZE], top = -1;
+void push(int, int *, int[]);
+int pop(int *, int[]);
+void display(int, int[]);
 
-void push()
+void main()
 {
-    int x;
+    int top = -1, s[SIZE], choice, item;
 
-    if (top == MAX_SIZE - 1)
+    while (1)
     {
-        printf("Stack overflow\n");
-        return;
+        printf("\n1: PUSH  2: POP  3: DISPLAY\n");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter the number:\n");
+                scanf("%d", &item);
+                push(item, &top, s);
+                break;
+
+            case 2:
+                pop(&top, s);
+                break;
+
+            case 3:
+                display(top, s);
+                break;
+
+            default:
+                printf("Invalid choice");
+                getch();
+                exit(0);
+        }
     }
-
-    printf("Enter element: ");
-    scanf("%d", &x);
-
-    top = top + 1;
-    s[top] = x;
 }
 
-void pop()
+void push(int item, int *top, int s[])
 {
-    if (top == -1)
+    if (*top == SIZE - 1)
+        printf("Stack is full");
+    else
     {
-        printf("Stack underflow\n");
-        return;
+        *top = *top + 1;
+        s[*top] = item;
     }
-
-    printf("Popped element is %d\n", s[top]);
-    top = top - 1;
 }
 
-void display()
+int pop(int *top, int s[])
+{
+    if (*top == -1)
+        printf("Stack is Empty");
+    else
+    {
+        printf("The deleted element is %d\n", s[*top]);
+        *top = *top - 1;
+        return 0;
+    }
+}
+
+void display(int top, int s[])
 {
     int i;
 
     if (top == -1)
+        printf("Stack is Empty");
+    else
     {
-        printf("Stack is empty\n");
-        return;
+        printf("The status of stack is:\n");
+
+        for (i = 0; i <= top; i++)
+            printf("STACK[%d] = %d\n", i, s[i]);
     }
-
-    printf("Contents of the stack:\n");
-
-    for (i = 0; i <= top; i++)
-    {
-        printf("%d ", s[i]);
-    }
-
-    printf("\n");
-}
-
-int main()
-{
-    int ch;
-
-    for (;;)
-    {
-        printf("1. Push 2. Pop 3. Display\n");
-        printf("Enter the choice: ");
-        scanf("%d", &ch);
-
-        switch (ch)
-        {
-            case 1:
-                push();
-                break;
-
-            case 2:
-                pop();
-                break;
-
-            case 3:
-                display();
-                break;
-
-            default:
-                exit(0);
-        }
-    }
-    return 0;
 }

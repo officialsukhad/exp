@@ -1,154 +1,63 @@
-
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
-void swap(int *a, int *b)
+#define sz 100
+
+void bst(int a[sz], int ele)
 {
-    int temp = *a;
-    *a = *b;
-    *b = temp;
-}
+    int c, p, i;
 
-int partition(int arr[], int low, int high)
-{
-    int pivot = arr[high];
-    int i = low - 1;
-
-    for (int j = low; j < high; j++)
+    if (a[0] == '\0')
     {
-        if (arr[j] <= pivot)
-        {
-            i++;
-            swap(&arr[i], &arr[j]);
-        }
+        a[0] = ele;
+        return;
     }
 
-    swap(&arr[i + 1], &arr[high]);
+    c = 0;
 
-    return (i + 1);
-}
-
-void quickSort(int arr[], int low, int high)
-{
-    if (low < high)
+    while (a[c] != '\0')
     {
-        int pi = partition(arr, low, high);
+        p = c;
 
-        quickSort(arr, low, pi - 1);
-        quickSort(arr, pi + 1, high);
-    }
-}
-
-void merge(int arr[], int left, int mid, int right)
-{
-    int n1 = mid - left + 1;
-    int n2 = right - mid;
-
-    int *L = (int *)malloc(n1 * sizeof(int));
-    int *R = (int *)malloc(n2 * sizeof(int));
-
-    for (int i = 0; i < n1; i++)
-        L[i] = arr[left + i];
-
-    for (int j = 0; j < n2; j++)
-        R[j] = arr[mid + 1 + j];
-
-    int i = 0, j = 0, k = left;
-
-    while (i < n1 && j < n2)
-    {
-        if (L[i] <= R[j])
-        {
-            arr[k] = L[i];
-            i++;
-        }
+        if (ele < a[c])
+            c = 2 * c + 1;
         else
-        {
-            arr[k] = R[j];
-            j++;
-        }
-
-        k++;
+            c = 2 * c + 2;
     }
 
-    while (i < n1)
+    if (ele < a[p])
+        c = 2 * p + 1;
+    else
+        c = 2 * p + 2;
+
+    a[c] = ele;
+
+    printf("Constructed Binary Tree is:\n");
+
+    for (i = 0; i < sz; i++)
     {
-        arr[k] = L[i];
-        i++;
-        k++;
+        if (a[i] != '\0')
+            printf("a[%d] ==>> %d\n", i, a[i]);
     }
-
-    while (j < n2)
-    {
-        arr[k] = R[j];
-        j++;
-        k++;
-    }
-
-    free(L);
-    free(R);
-}
-
-void mergeSort(int arr[], int left, int right)
-{
-    if (left < right)
-    {
-        int mid = left + (right - left) / 2;
-
-        mergeSort(arr, left, mid);
-        mergeSort(arr, mid + 1, right);
-
-        merge(arr, left, mid, right);
-    }
-}
-
-void printArray(int arr[], int size)
-{
-    for (int i = 0; i < size; i++)
-        printf("%d ", arr[i]);
-
-    printf("\n");
 }
 
 int main()
 {
-    int arr[] = {12, 11, 13, 5, 6, 7};
+    int n, a[sz], i, ele;
 
-    int n = sizeof(arr) / sizeof(arr[0]);
-    int arrCopy[n];
+    for (i = 0; i < sz; i++)
+        a[i] = '\0';
 
-    for (int i = 0; i < n; i++)
-        arrCopy[i] = arr[i];
+    printf("Enter the no of Data to Binary Tree:\n");
+    scanf("%d", &n);
 
-    clock_t start = clock();
+    printf("Enter the Data to Binary Tree:\n");
 
-    quickSort(arrCopy, 0, n - 1);
-
-    clock_t end = clock();
-
-    printf("Sorted array using Quick Sort:\n");
-    printArray(arrCopy, n);
-
-    double time_taken_quick = ((double)(end - start)) / CLOCKS_PER_SEC;
-
-    printf("Time taken for Quick Sort: %f seconds\n", time_taken_quick);
-
-    for (int i = 0; i < n; i++)
-        arrCopy[i] = arr[i];
-
-    start = clock();
-
-    mergeSort(arrCopy, 0, n - 1);
-
-    end = clock();
-
-    printf("Sorted array using Merge Sort:\n");
-    printArray(arrCopy, n);
-
-    double time_taken_merge = ((double)(end - start)) / CLOCKS_PER_SEC;
-
-    printf("Time taken for Merge Sort: %f seconds\n", time_taken_merge);
+    for (i = 0; i < n; i++)
+    {
+        scanf("%d", &ele);
+        bst(a, ele);
+    }
 
     return 0;
 }

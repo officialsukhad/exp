@@ -1,146 +1,137 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node
+struct node
 {
-    int key;
-    struct Node *left;
-    struct Node *right;
-    int height;
+    int info;
+    struct node *llink;
+    struct node *rlink;
 };
 
-typedef struct Node NODE;
+typedef struct node *NODE;
 
-int getHeight(NODE *n)
+void main()
 {
-    if (n == NULL)
-        return 0;
+    int item, ch, pos;
+    NODE head = NULL;
 
-    return n->height;
-}
+    NODE insert_front(int, NODE);
+    NODE insert_pos(int, int, NODE);
+    NODE display(NODE);
 
-NODE *createNode(int key)
-{
-    NODE *node = (NODE*)malloc(sizeof(NODE));
-
-    if (node == NULL)
+    while (1)
     {
-        printf("Memory allocation failed\n");
-        exit(1);
+        printf("\n1. Insert Front");
+        printf("\n2. Insert at Position");
+        printf("\n3. Display the DLL\n");
+
+        scanf("%d", &ch);
+
+        switch (ch)
+        {
+            case 1:
+                printf("Enter the element:\n");
+                scanf("%d", &item);
+
+                head = insert_front(item, head);
+                break;
+
+            case 2:
+                printf("Enter the element:\n");
+                scanf("%d", &item);
+
+                printf("Enter the position:\n");
+                scanf("%d", &pos);
+
+                head = insert_pos(item, pos, head);
+                break;
+
+            case 3:
+                display(head);
+                break;
+
+            default:
+                printf("Invalid choice");
+                exit(0);
+        }
     }
-
-    node->key = key;
-    node->left = NULL;
-    node->right = NULL;
-    node->height = 1;
-
-    return node;
 }
 
-int max(int a, int b)
+NODE insert_front(int x, NODE head)
 {
-    return (a > b) ? a : b;
-}
+    NODE temp;
 
-int getBalanceFactor(NODE *n)
-{
-    if (n == NULL)
-        return 0;
+    temp = (NODE)malloc(sizeof(struct node));
 
-    return getHeight(n->left) - getHeight(n->right);
-}
+    temp->info = x;
+    temp->llink = NULL;
+    temp->rlink = NULL;
 
-NODE *rightRotate(NODE *y)
-{
-    NODE *x = y->left;
-    NODE *T2 = x->right;
-
-    x->right = y;
-    y->left = T2;
-
-    y->height = max(getHeight(y->left), getHeight(y->right)) + 1;
-    x->height = max(getHeight(x->left), getHeight(x->right)) + 1;
-
-    return x;
-}
-
-NODE *leftRotate(NODE *x)
-{
-    NODE *y = x->right;
-    NODE *T2 = y->left;
-
-    y->left = x;
-    x->right = T2;
-
-    x->height = max(getHeight(x->left), getHeight(x->right)) + 1;
-    y->height = max(getHeight(y->left), getHeight(y->right)) + 1;
-
-    return y;
-}
-
-NODE *insert(NODE *node, int key)
-{
-    if (node == NULL)
-        return createNode(key);
-
-    if (key < node->key)
-        node->left = insert(node->left, key);
-
-    else if (key > node->key)
-        node->right = insert(node->right, key);
-
+    if (head == NULL)
+    {
+        head = temp;
+        return temp;
+    }
     else
-        return node;
-
-    node->height = 1 + max(getHeight(node->left), getHeight(node->right));
-
-    int bf = getBalanceFactor(node);
-
-    if (bf > 1 && key < node->left->key)
-        return rightRotate(node);
-
-    if (bf < -1 && key > node->right->key)
-        return leftRotate(node);
-
-    if (bf > 1 && key > node->left->key)
     {
-        node->left = leftRotate(node->left);
-        return rightRotate(node);
-    }
+        temp->rlink = head;
+        head->llink = temp;
+        head = temp;
 
-    if (bf < -1 && key < node->right->key)
-    {
-        node->right = rightRotate(node->right);
-        return leftRotate(node);
-    }
-
-    return node;
-}
-
-void preOrder(NODE *root)
-{
-    if (root != NULL)
-    {
-        printf("%d ", root->key);
-        preOrder(root->left);
-        preOrder(root->right);
+        return head;
     }
 }
 
-int main()
+NODE insert_pos(int x, int pos, NODE head)
 {
-    NODE *root = NULL;
+    NODE temp, cur, prev;
+    int count = 1;
 
-    root = insert(root, 1);
-    root = insert(root, 2);
-    root = insert(root, 4);
-    root = insert(root, 5);
-    root = insert(root, 6);
-    root = insert(root, 3);
+    temp = (NODE)malloc(sizeof(struct node));
 
-    printf("Preorder traversal: ");
-    preOrder(root);
+    temp->info = x;
+    temp->llink = NULL;
+    temp->rlink = NULL;
 
-    return 0;
+    prev = NULL;
+    cur = head;
+
+    while (count < pos)
+    {
+        prev = cur;
+        cur = cur->rlink;
+        count++;
+    }
+
+    prev->rlink = temp;
+    temp->llink = prev;
+    temp->rlink = cur;
+    cur->llink = temp;
+
+    return head;
+}
+
+NODE display(NODE head)
+{
+    NODE cur;
+
+    if (head == NULL)
+        printf("The list is Empty");
+    else
+    {
+        cur = head;
+
+        printf("The content of list is:\n");
+        printf("Start");
+
+        while (cur != NULL)
+        {
+            printf(" => %d", cur->info);
+            cur = cur->rlink;
+        }
+
+        printf("\n\n");
+    }
+
+    return head;
 }
