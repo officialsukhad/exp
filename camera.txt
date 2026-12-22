@@ -1,0 +1,45 @@
+% acquire_image: Capture calibration images using GenTL camera
+clear; clc; close all;
+delete(imaqfind); % Clean up any existing camera connections
+
+outDir = 'calib_images'; 
+if ~exist(outDir, 'dir'), mkdir(outDir); end
+
+% 1. Initialize your 6MP GenTL camera
+vid = videoinput('gentl', 1, 'BGR8Packed');
+vid.ReturnedColorSpace = 'rgb';
+
+src = getselectedsource(vid);
+src.ExposureTime = 90000; % Adjust if checkerboard is too dark or bright
+
+% 2. Set up interactive capture window
+fig = figure('Name', 'Calibration Capture', 'NumberTitle', 'off');
+setappdata(fig, 'key', '');
+set(fig, 'KeyPressFcn', @(~,e) setappdata(fig, 'key', e.Key));
+
+count = numel(dir(fullfile(outDir, 'img_*.png')));
+fprintf('Click inside the figure window. Press ANY KEY to save an image, or Q to quit.\n');
+
+% 3. Live capture and checkerboard verification loop
+while ishandle(fig)
+    img = getsnapshot(vid);
+    imshow(img);
+    title(sprintf('Saved: %d   |   Any key = save,  Q = quit', count));
+    drawnow;
+
+    key = getappdata(fig, 'key');
+    if ~isempty(key)
+        setappdata(fig, 'key', '');
+        if strcmpi(key, 'q'), break; end
+
+        count = count + 1;
+        fname = fullfile(outDir, sprintf('img_%02d.png', count));
+        imwrite(img, fname);
+        end
+end
+
+% 4. Clean up hardware properly
+if ishandle(fig), close(fig); end
+delete(vid);
+clear vid;
+fprintf('Capture complete. Total images saved: %d\n', count);

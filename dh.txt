@@ -1,0 +1,71 @@
+clear; clc;
+
+q_deg = [100, 86, 56, -89, 55, -90];
+
+q_min = [-360, -135, -154, -160, -173, -360];
+q_max = [ 360,  135,  154,  160,  173,  360];
+
+if any(q_deg < q_min) || any(q_deg > q_max)
+    error('One or more joint angles are outside the E6 joint limits.');
+end
+
+d1=167; d2=86; d3=-86; d4=86;  d5=101;  d6=65;
+a1=0; a2=189; a3=160;a4=0;a5=0;a6=0; 
+alpha = [pi/2 0 0 pi/2 pi/2 0];
+theta_off=deg2rad([0, 90, 0, 90, 180,0]);
+q = deg2rad(q_deg)+theta_off;
+
+DH = [q(:), [d1; d2; d3; d4; d5; d6], [a1; a2; a3; a4; a5; a6], alpha(:)];
+fprintf('\nDH =\n');disp(DH);
+
+%% 5. Chain the transforms
+T = eye(4);
+for i = 1:6
+    Ai = dh_matrix(DH(i,1), DH(i,2), DH(i,3), DH(i,4));
+    T  = T * Ai;
+    fprintf('A%d =\n', i);  disp(Ai);
+end
+
+fprintf('\nT06 =\n');  disp(round(T, 4));
+pos = T(1:3, 4);
+fprintf('\npos =\n');disp(pos)
+fprintf('End-effector position (mm):\n');
+fprintf('  x = %8.3f\n  y = %8.3f\n  z = %8.3f\n', pos);
+
+%% 6. Results
+R   = T(1:3, 1:3);
+fprintf('\nR =\n');disp(R)
+
+% Roll-pitch-yaw (ZYX convention) from rotation matrix
+yaw   = atan2d(R(2,1), R(1,1));
+pitch = atan2d(-R(3,1), hypot(R(3,2), R(3,3)));
+roll  = atan2d(R(3,2), R(3,3));
+fprintf('Orientation (ZYX RPY, deg): roll = %.2f, pitch = %.2f, yaw = %.2f\n', ...
+        roll, pitch, yaw);
+
+%% 7. Plot the arm
+P = zeros(3, 6);            % joint origins O0..O6
+Tk = eye(4);
+for i = 1:6
+    Tk = Tk * dh_matrix(DH(i,1), DH(i,2), DH(i,3), DH(i,4));
+    P(:, i+1) = Tk(1:3, 4);
+end
+
+figure('Color', 'w');
+plot3(P(1,:), P(2,:), P(3,:), '-o', 'LineWidth', 2, 'MarkerFaceColor', 'k');
+hold on;
+plot3(pos(1), pos(2), pos(3), 'rp', 'MarkerSize', 14, 'MarkerFaceColor', 'r');
+grid on; axis equal;
+xlabel('X (mm)'); ylabel('Y (mm)'); zlabel('Z (mm)');
+title('Magician E6 - forward kinematics');
+
+
+
+function A = dh_matrix(theta, d, a, alpha)
+    ct = cos(theta);  st = sin(theta);
+    ca = cos(alpha);  sa = sin(alpha);
+    A = [ ct, -st*ca,  st*sa, a*ct;
+          st,  ct*ca, -ct*sa, a*st;
+          0,   sa,     ca,    d;
+          0,   0,      0,     1 ];
+end
