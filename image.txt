@@ -1,0 +1,77 @@
+img = [1,0,1;1,0,1;1,0,1]
+% Display the image and fit the screen
+imshow(img,'InitialMagnification', 'fit')
+colorbar;
+img1=[10,100,255;10,200,65;0,0,34]
+imshow(img1,[],'InitialMagnification', 'fit') % The empty brackets allow automatic scaling of the display
+colorbar;
+
+img2 = [0,100,255;0,100,255;0,100,255]
+imshow(img2,[],'InitialMagnification', 'fit') % The empty brackets allow automatic scaling of the display
+colorbar;
+% Create a random integer array from 0 t0 255 with 100X100 shape
+randomImg = randi([0, 255], 100, 100); % Create a random integer array
+imshow(randomImg, [], 'InitialMagnification', 'fit'); % Display the random image
+colorbar;
+
+% Create a random integer array from 0 t0 255 with 100X100 shape a 3D matrix
+randomImg3D = randi([0, 255], 100, 100, 3); % Create a random 3D integer array
+imshow(randomImg3D,'InitialMagnification', 'fit'); % Display the random 3D image
+colorbar;
+
+rgbImage = imread("D:\OneDrive - dayanandasagar.edu\Robotics and AI\Subjects handeled\MATLAB and SIMULINK\2025-26\Data Exploration\Example_01.png");
+imshow(rgbImage)
+colorbar;
+size(rgbImage)
+grayImage = im2gray(rgbImage);
+imshow(grayImage)
+
+NewRgbImage = resize(rgbImage, [300, 500,3]);
+imshow(NewRgbImage, 'InitialMagnification', 'fit');
+colorbar;
+
+G = rgbImage(:,:,2); %Extract the green channel of the image. The green channel is the second color plane.
+imshow(G)
+R = rgbImage(:,:,1); %Extract the Red channel of the image. The Red channel is the first color plane.
+imshow(R)
+B = rgbImage(:,:,3); %Extract the Blue channel of the image. The blue channel is the third color plane.
+imshow(B)
+
+colormap(hot);%try with different colormap and not applicable to RGB image
+%create a subplot to indicate different processed fiures
+subplot(2, 3, 1); imshow(R); title('Red Channel');
+subplot(2, 3, 2); imshow(G); title('Green Channel');
+subplot(2, 3, 3); imshow(B); title('Blue Channel');
+subplot(2, 3, 4); imshow(grayImage); title('Grayscale Image');
+subplot(2, 3, 5); imshow(randomImg); title('Random Image');
+subplot(2, 3, 6); imshow(randomImg3D); title('Random 3D Image');
+figure
+
+J = imcrop(NewRgbImage);
+imshow(J);
+
+% Rotate the image 45 degrees counterclockwise
+JR = imrotate(J, 90);
+figure
+% Display the rotated image
+imshow(JR, 'InitialMagnification', 'fit');
+title('Rotated Image');
+colorbar;
+
+% Rotate the image 90 degrees counterclockwise
+JR1 = rot90(J); % Default is 90 degrees
+figure
+imshow(JR1)
+
+% Flip the image upside down and left to right
+JR2 = J(end:-1:1, end:-1:1,:);
+
+% Display the rotated image
+figure; imshow(JR2); title('180 Degree Rotated Image');
+
+% Flip along dimension 1 (up/down) and then dimension 2 (left/right)
+finalImage = flip(J, 1);
+figure
+imshow(finalImage, 'InitialMagnification', 'fit');
+title('Final Flipped Image');
+colorbar;
